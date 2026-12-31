@@ -6,6 +6,16 @@ const schema = z.object({
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
   CLIENT_URL: z.string().default("http://localhost:3000"),
   BETTER_AUTH_URL: z.string().min(1, "BETTER_AUTH_URL is required"),
+  // payments are optional so the rest of the API runs without them
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PREMIUM_PRICE_ID: z.string().optional(),
+  // email is optional too, without these the notifications stay inside the site
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.string().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
