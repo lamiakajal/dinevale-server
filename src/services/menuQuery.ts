@@ -8,6 +8,8 @@ export const SORTS: Record<string, Document> = {
   price_asc: { price: 1, _id: 1 },
   price_desc: { price: -1, _id: 1 },
   rating: { avgRating: -1, reviewCount: -1, _id: 1 },
+  // the dishes ordered most in the last ninety days
+  popular: { orderCount: -1, avgRating: -1, _id: 1 },
   // dishes of restaurants with an active Premium plan come first, then the best rated
   featured: { featuredRank: -1, avgRating: -1, reviewCount: -1, _id: 1 },
 };
@@ -18,6 +20,29 @@ type FindOptions = {
   skip?: number;
   limit: number;
 };
+
+function popularityStages(now = new Date()): Document[] {
+  const since = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+
+  return [
+    {
+      $lookup: {
+        from: "orders",
+        localField: "_id",
+        foreignField: "items.itemId",
+        let: { dishId: "$_id" },
+        pipeline: [
+          { $match: { createdAt: { $gte: since }, status: { $nin: ["cancelled", "rejected"] } } },
+          { $unwind: "$items" },
+          { $match: { $expr: { $eq: ["$items.itemId", "$$dishId"] } } },
+          { $group: { _id: null, quantity: { $sum: "$items.quantity" } } },
+        ],
+        as: "popularity",
+      },
+    },
+    { $addFields: { orderCount: { $ifNull: [{ $first: "$popularity.quantity" }, 0] } } },
+  ];
+}
 
 // only approved, available items from active restaurants ever reach the public
 export async function findPublicItems(match: Filter<MenuItemDoc>, options: FindOptions) {
@@ -44,6 +69,8 @@ export async function findPublicItems(match: Filter<MenuItemDoc>, options: FindO
     { $match: { "restaurant.isActive": true } },
     { $addFields: { featuredRank: { $cond: [{ $gt: ["$restaurant.premiumUntil", "$$NOW"] }, 1, 0] } } },
     ...searchStage,
+    // counting orders costs a lookup, so it only runs for this sort
+    ...(options.sort === "popular" ? popularityStages() : []),
     {
       $facet: {
         items: [
