@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { DIETARY_TAGS } from "../constants/menu";
 
-export const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "rating", "featured"] as const;
+export const SORT_OPTIONS = ["newest", "price_asc", "price_desc", "rating", "featured", "popular"] as const;
 
 // "a,b,c" in the query string becomes a short list
 const list = z
