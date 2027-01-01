@@ -2,6 +2,7 @@ import { getDb } from "../db/client";
 import type { OrderDoc } from "../types/order";
 import type { TransactionDoc } from "../types/payment";
 import type { AnalyticsRange } from "../validators/analytics";
+import { bookingsPerDay, countByStatus, monthlySales, salesByGroup } from "./analyticsBreakdown";
 import { buildRange } from "./analyticsRange";
 
 const TIME_ZONE = "Asia/Dhaka";
@@ -73,7 +74,20 @@ export async function getAdminAnalytics(range: AnalyticsRange) {
     ...(payments.get(date) ?? { subscriptions: 0 }),
   }));
 
+  const [monthly, orderStatus, bookings, topCategories, topCuisines] = await Promise.all([
+    monthlySales({}, TIME_ZONE),
+    countByStatus("orders", {}, from),
+    bookingsPerDay({}, from, dates, TIME_ZONE),
+    salesByGroup({}, from, "category"),
+    salesByGroup({}, from, "cuisine"),
+  ]);
+
   return {
+    monthly,
+    orderStatus,
+    bookings,
+    topCategories,
+    topCuisines,
     range,
     timeZone: TIME_ZONE,
     summary: {
