@@ -65,6 +65,10 @@ The API serves the public menu and restaurant data and the protected routes for 
 - Premium subscriptions through Stripe Checkout. The plan is switched on only by a verified webhook, each event is handled once, and a cancelled plan lowers the vendor to Free.
 - Zod validation on every body and query, Helmet, rate limits (stricter on writes), a CORS allow list, and clear status codes (400, 401, 403, 404, 409).
 
+## Chat assistant
+
+`POST /api/ai/assistant` answers questions about dishes, restaurants, ordering and table bookings with Google Gemini. The key stays on the server. The model only returns ids: names, prices, photos and ratings on the cards are read from the database, and free table times come from the booking engine. It is rate limited and switched off when `GEMINI_API_KEY` is empty. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`.
+
 ## API overview
 
 | Area | Routes | Access |

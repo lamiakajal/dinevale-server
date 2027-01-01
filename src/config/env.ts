@@ -16,6 +16,12 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  // the chat assistant stays off without a key
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z
+    .string()
+    .optional()
+    .transform((value) => value || "gemini-3.8-flash"),
 });
 
 const parsed = schema.safeParse(process.env);
