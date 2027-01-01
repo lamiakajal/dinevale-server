@@ -25,6 +25,7 @@ export async function ensureMarketplaceIndexes() {
   await orders.createIndex({ customerId: 1, createdAt: -1 });
   await orders.createIndex({ vendorId: 1, status: 1, createdAt: -1 });
   await orders.createIndex({ customerId: 1, restaurantId: 1, scheduledFor: 1 });
+  await orders.createIndex({ "items.itemId": 1 });
 
   await db.collection("auditLogs").createIndex({ createdAt: -1 });
   await db.collection("user").createIndex({ role: 1, createdAt: -1 });
