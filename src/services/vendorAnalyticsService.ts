@@ -1,3 +1,4 @@
+import { bookingsPerDay, monthlySales, salesByGroup } from "./analyticsBreakdown";
 import { getDb } from "../db/client";
 import type { OrderDoc } from "../types/order";
 import type { ReservationDoc } from "../types/reservation";
@@ -73,7 +74,16 @@ export async function getVendorAnalytics(user: AuthUser, range: AnalyticsRange) 
   const revenue = round(daily.reduce((sum, day) => sum + day.revenue, 0));
   const delivered = orderStatus.delivered ?? 0;
 
+  const [monthly, bookings, topCategories] = await Promise.all([
+    monthlySales({ vendorId }, timeZone),
+    bookingsPerDay({ vendorId }, from, dates, timeZone),
+    salesByGroup({ vendorId }, from, "category"),
+  ]);
+
   return {
+    monthly,
+    bookings,
+    topCategories,
     range,
     timeZone,
     summary: {
