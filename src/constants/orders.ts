@@ -8,7 +8,7 @@ export const DUPLICATE_WINDOW_MINUTES = 30;
 export const ACTIVE_ORDER_STATUSES: OrderStatus[] = ["pending", "accepted", "preparing", "out_for_delivery"];
 
 // the next steps a restaurant can take, pickup orders skip the delivery step
-export function allowedNextStatuses(status: OrderStatus, mode: "delivery" | "pickup"): OrderStatus[] {
+export function allowedNextStatuses(status: OrderStatus, mode: "delivery" | "pickup" | "dine-in"): OrderStatus[] {
   switch (status) {
     case "pending":
       return ["accepted", "rejected"];

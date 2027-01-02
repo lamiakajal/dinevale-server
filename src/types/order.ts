@@ -1,7 +1,7 @@
 import type { ObjectId } from "mongodb";
 import type { OrderStatus } from "../constants/statuses";
 
-export type OrderMode = "delivery" | "pickup";
+export type OrderMode = "delivery" | "pickup" | "dine-in";
 
 export type OrderLine = {
   itemId: ObjectId;
@@ -33,6 +33,7 @@ export type OrderDoc = {
   scheduledFor: Date;
   deliveryAddress: string | null;
   phone: string;
+  tableName?: string | null;
   note: string;
   status: OrderStatus;
   statusHistory: StatusEntry[];

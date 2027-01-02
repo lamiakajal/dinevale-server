@@ -98,3 +98,9 @@ describe("roundMoney", () => {
     expect(roundMoney(19.999)).toBe(20);
   });
 });
+
+describe("table orders", () => {
+  it("have no delivery fee", () => {
+    expect(orderTotals([], "dine-in").deliveryFee).toBe(0);
+  });
+});
