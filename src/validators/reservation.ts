@@ -10,6 +10,8 @@ export const availabilityQuerySchema = z.object({
   partySize: z.coerce.number().int().min(1).max(20),
 });
 
+export const floorQuerySchema = availabilityQuerySchema.extend({ time });
+
 export const createReservationSchema = z
   .object({
     restaurantId: objectIdSchema,
@@ -19,6 +21,8 @@ export const createReservationSchema = z
     seating: z.enum(["any", "indoor", "outdoor", "bar"]).default("any"),
     phone: z.string().trim().regex(/^[+\d][\d\s-]{6,19}$/, "Enter a valid phone number"),
     notes: z.string().trim().max(300).optional(),
+    // set when the guest picks a table on the floor plan
+    tableId: objectIdSchema.optional(),
   })
   .strict();
 
@@ -35,6 +39,7 @@ export const vendorReservationQuerySchema = z.object({
 
 export const reservationStatusSchema = z.object({ status: z.enum(RESERVATION_STATUSES) }).strict();
 
+export type FloorQuery = z.infer<typeof floorQuerySchema>;
 export type AvailabilityQuery = z.infer<typeof availabilityQuerySchema>;
 export type CreateReservationInput = z.infer<typeof createReservationSchema>;
 export type ReservationListQuery = z.infer<typeof reservationListQuerySchema>;
