@@ -8,9 +8,10 @@ const replySchema = z.object({
   restaurantSlugs: list,
   suggestions: list,
   availability: z
-    .object({ restaurantSlug: z.string(), date: z.string(), partySize: z.number() })
+    .object({ restaurantSlug: z.string(), date: z.string(), partySize: z.number(), time: z.string().nullish() })
     .nullish()
     .catch(null),
+  cart: z.array(z.object({ dishId: z.string(), quantity: z.number() })).catch([]),
 });
 
 export type ModelReply = z.infer<typeof replySchema>;

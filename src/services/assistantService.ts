@@ -1,5 +1,6 @@
 import { availabilityQuerySchema } from "../validators/reservation";
 import type { AssistantRequest } from "../validators/assistant";
+import { buildCartProposal } from "./assistantActions";
 import { buildSystemPrompt, loadCatalog } from "./assistantContext";
 import { parseModelReply, pickKnown, type ModelReply } from "./assistantReply";
 import { generateReply } from "./geminiClient";
@@ -13,7 +14,9 @@ async function lookUpTimes(request: NonNullable<ModelReply["availability"]>) {
   try {
     const day = await getRestaurantAvailability(request.restaurantSlug, query.data);
     const times = "slots" in day ? (day.slots ?? []).filter((slot) => slot.available).map((slot) => slot.time) : [];
-    return { restaurantSlug: request.restaurantSlug, ...query.data, times: times.slice(0, 8) };
+    // a time is only offered for booking when the engine says it is free
+    const time = request.time && times.includes(request.time) ? request.time : null;
+    return { restaurantSlug: request.restaurantSlug, ...query.data, times: times.slice(0, 8), time };
   } catch {
     // unknown restaurant or no table bookings there
     return null;
@@ -26,7 +29,7 @@ export async function askAssistant({ messages }: AssistantRequest) {
   const answer = parseModelReply(text);
 
   if (!answer) {
-    return { reply: "Sorry, I could not work that out. Please try asking in another way.", dishes: [], restaurants: [], suggestions: [], availability: null };
+    return { reply: "Sorry, I could not work that out. Please try asking in another way.", dishes: [], restaurants: [], suggestions: [], availability: null, cart: null };
   }
 
   const availability = answer.availability ? await lookUpTimes(answer.availability) : null;
@@ -52,5 +55,6 @@ export async function askAssistant({ messages }: AssistantRequest) {
     })),
     suggestions: answer.suggestions.slice(0, 3),
     availability,
+    cart: buildCartProposal(answer.cart, catalog.dishes),
   };
 }
