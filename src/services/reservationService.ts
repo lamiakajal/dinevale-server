@@ -1,3 +1,4 @@
+import { orderTotals, priceDishes } from "./orderPricing";
 import { ObjectId, type WithId } from "mongodb";
 import { ACTIVE_RESERVATION_STATUSES, LARGE_PARTY_SIZE } from "../constants/booking";
 import { getDb } from "../db/client";
@@ -31,6 +32,8 @@ export function toReservationDto(reservation: WithId<ReservationDoc>) {
     status: reservation.status,
     statusHistory: reservation.statusHistory,
     timeZone: reservation.timeZone,
+    preorder: (reservation.preorder ?? []).map((line) => ({ ...line, itemId: line.itemId.toString() })),
+    preorderTotal: reservation.preorderTotal ?? 0,
     createdAt: reservation.createdAt,
   };
 }
@@ -95,6 +98,9 @@ export async function createReservation(user: AuthUser, input: CreateReservation
     throw new HttpError(409, input.tableId ? "That table was just taken, please pick another" : "There is no table in that area at this time");
   }
 
+  // priced before a table is locked, so a dish that has gone does not hold one
+  const preorder = input.preorder?.length ? await priceDishes(restaurant._id, input.preorder) : [];
+
   const reservationId = new ObjectId();
   const cells = cellsFor(slot.startAt, settings.slotMinutes + settings.bufferMinutes);
 
@@ -122,6 +128,8 @@ export async function createReservation(user: AuthUser, input: CreateReservation
     seating: table.area,
     phone: input.phone,
     notes: input.notes ?? "",
+    preorder,
+    preorderTotal: orderTotals(preorder, "dine-in").total,
     status,
     statusHistory: [{ status, at: now, by: "customer" }],
     timeZone: settings.timeZone,
