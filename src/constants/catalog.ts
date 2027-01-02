@@ -1,6 +1,6 @@
 type SeedEntry = { name: string; slug: string; image: string | null };
 
-// dish categories, the first twelve already have photos in the client
+// dish categories, each has a photo in the client
 export const categorySeed: SeedEntry[] = [
   { name: "Burgers", slug: "burgers", image: "/images/categories/cat-burgers.jpg" },
   { name: "Pizza", slug: "pizza", image: "/images/categories/cat-pizza.jpg" },
@@ -14,15 +14,15 @@ export const categorySeed: SeedEntry[] = [
   { name: "Breakfast", slug: "breakfast", image: "/images/categories/cat-breakfast.jpg" },
   { name: "Desserts and shakes", slug: "desserts", image: "/images/categories/cat-desserts.jpg" },
   { name: "Drinks", slug: "drinks", image: "/images/categories/cat-drinks.jpg" },
-  { name: "Rice and biryani", slug: "rice-and-biryani", image: null },
-  { name: "Noodles and ramen", slug: "noodles-and-ramen", image: null },
-  { name: "Sushi and rolls", slug: "sushi-and-rolls", image: null },
-  { name: "Curries and stews", slug: "curries-and-stews", image: null },
-  { name: "Kebabs and grills", slug: "kebabs-and-grills", image: null },
-  { name: "Dumplings and dim sum", slug: "dumplings-and-dim-sum", image: null },
-  { name: "Soups", slug: "soups", image: null },
-  { name: "Seafood", slug: "seafood", image: null },
-  { name: "Street food and snacks", slug: "street-food-and-snacks", image: null },
+  { name: "Rice and biryani", slug: "rice-and-biryani", image: "/images/categories/cat-rice-and-biryani.jpg" },
+  { name: "Noodles and ramen", slug: "noodles-and-ramen", image: "/images/categories/cat-noodles-and-ramen.jpg" },
+  { name: "Sushi and rolls", slug: "sushi-and-rolls", image: "/images/categories/cat-sushi-and-rolls.jpg" },
+  { name: "Curries and stews", slug: "curries-and-stews", image: "/images/categories/cat-curries-and-stews.jpg" },
+  { name: "Kebabs and grills", slug: "kebabs-and-grills", image: "/images/categories/cat-kebabs-and-grills.jpg" },
+  { name: "Dumplings and dim sum", slug: "dumplings-and-dim-sum", image: "/images/categories/cat-dumplings-and-dim-sum.jpg" },
+  { name: "Soups", slug: "soups", image: "/images/categories/cat-soups.jpg" },
+  { name: "Seafood", slug: "seafood", image: "/images/categories/cat-seafood.jpg" },
+  { name: "Street food and snacks", slug: "street-food-and-snacks", image: "/images/categories/cat-street-food-and-snacks.jpg" },
 ];
 
 // cuisines are the food cultures, the admin can add more later
@@ -42,4 +42,5 @@ export const cuisineSeed: SeedEntry[] = [
   { name: "Turkish", slug: "turkish", image: null },
   { name: "Lebanese", slug: "lebanese", image: null },
   { name: "Mediterranean and Greek", slug: "mediterranean", image: null },
+  { name: "Arabian", slug: "arabian", image: null },
 ];
