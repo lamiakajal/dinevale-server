@@ -88,8 +88,12 @@ export async function createReservation(user: AuthUser, input: CreateReservation
   });
   if (clash) throw new HttpError(409, "You already have a booking at that time");
 
-  const candidates = slot.freeTables.filter((table) => input.seating === "any" || table.area === input.seating);
-  if (candidates.length === 0) throw new HttpError(409, "There is no table in that area at this time");
+  const candidates = slot.freeTables.filter((table) =>
+    input.tableId ? table._id.toString() === input.tableId : input.seating === "any" || table.area === input.seating,
+  );
+  if (candidates.length === 0) {
+    throw new HttpError(409, input.tableId ? "That table was just taken, please pick another" : "There is no table in that area at this time");
+  }
 
   const reservationId = new ObjectId();
   const cells = cellsFor(slot.startAt, settings.slotMinutes + settings.bufferMinutes);
