@@ -1,4 +1,5 @@
 import type { Filter } from "mongodb";
+import { refundPoints } from "./loyaltyService";
 import { allowedNextStatuses } from "../constants/orders";
 import type { OrderStatus } from "../constants/statuses";
 import { getDb } from "../db/client";
@@ -80,6 +81,7 @@ export async function updateOrderStatus(user: AuthUser, id: string, next: OrderS
   );
 
   if (!updated) throw new HttpError(409, "This order was just updated, refresh and try again");
+  if (next === "rejected" && updated.pointsUsed) await refundPoints(updated.customerId.toString(), updated.pointsUsed);
 
   const messages: Partial<Record<OrderStatus, string>> = {
     accepted: "The restaurant accepted your order.",
