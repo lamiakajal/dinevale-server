@@ -27,6 +27,7 @@ export function toRestaurantDto(restaurant: WithId<RestaurantDoc>) {
     serviceModes: restaurant.serviceModes,
     isActive: restaurant.isActive,
     isVerified: restaurant.isVerified,
+    approval: restaurant.approval ?? "approved",
   };
 }
 
@@ -81,7 +82,9 @@ export async function createRestaurant(user: AuthUser, input: CreateRestaurantIn
     area: input.area,
     city: input.city,
     serviceModes: input.serviceModes,
-    isActive: true,
+    // nothing is public until an admin has looked at it
+    isActive: false,
+    approval: "pending",
     isVerified: false,
     createdAt: now,
     updatedAt: now,
@@ -116,5 +119,11 @@ export async function updateMyRestaurant(user: AuthUser, changes: UpdateRestaura
   );
 
   if (!updated) throw new HttpError(404, "Create your restaurant profile first");
+
+  // editing a rejected profile sends it back to the queue
+  if (updated.approval === "rejected") {
+    await collection.updateOne({ _id: updated._id }, { $set: { approval: "pending" } });
+    updated.approval = "pending";
+  }
   return toRestaurantDto(updated);
 }

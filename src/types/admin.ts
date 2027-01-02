@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb";
 
-export type AuditTarget = "menuItem" | "user" | "category" | "cuisine" | "review";
+export type AuditTarget = "menuItem" | "user" | "category" | "cuisine" | "review" | "restaurant";
 
 export type AuditDoc = {
   actorId: ObjectId;

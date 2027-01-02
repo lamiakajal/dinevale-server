@@ -12,6 +12,8 @@ import { deleteReviewAsAdmin } from "../services/reviewService";
 import { getAdminAnalytics } from "../services/adminAnalyticsService";
 import { analyticsQuerySchema } from "../validators/analytics";
 import { getAdminStats } from "../services/adminStatsService";
+import { decideRestaurant, listRestaurantsForAdmin } from "../services/adminRestaurantService";
+import { adminRestaurantsQuerySchema, restaurantActionSchema } from "../validators/admin";
 
 export const adminRouter = Router();
 
@@ -69,4 +71,13 @@ adminRouter.delete("/reviews/:id", async (req, res) => {
 adminRouter.get("/analytics", async (req, res) => {
   const { range } = analyticsQuerySchema.parse(req.query);
   res.json(await getAdminAnalytics(range));
+});
+
+adminRouter.get("/restaurants", async (req, res) => {
+  res.json(await listRestaurantsForAdmin(adminRestaurantsQuerySchema.parse(req.query)));
+});
+
+adminRouter.patch("/restaurants/:id", async (req, res) => {
+  const { action } = restaurantActionSchema.parse(req.body);
+  res.json({ restaurant: await decideRestaurant(getRequestUser(req), req.params.id, action) });
 });

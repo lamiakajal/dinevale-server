@@ -1,4 +1,5 @@
 import type { Document, Filter } from "mongodb";
+import { restaurantIsLive } from "./restaurantVisibility";
 import { getDb } from "../db/client";
 import { HttpError } from "../utils/httpError";
 import { toObjectId } from "../utils/ownership";
@@ -85,6 +86,13 @@ export async function setUserBlocked(actor: AuthUser, id: string, blocked: boole
   if (user.role === "admin") throw new HttpError(403, "Admin accounts cannot be blocked");
 
   await users.updateOne({ _id: target }, { $set: { isBlocked: blocked, updatedAt: new Date() } });
+
+  // a blocked owner's restaurant leaves the site, and comes back only if it had been approved
+  const restaurants = db.collection("restaurants");
+  const owned = await restaurants.findOne({ ownerId: target });
+  if (owned) {
+    await restaurants.updateOne({ _id: owned._id }, { $set: { isActive: restaurantIsLive(owned.approval, blocked) } });
+  }
 
   if (blocked) {
     // signs the person out everywhere right away

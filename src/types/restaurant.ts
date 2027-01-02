@@ -15,6 +15,8 @@ export type RestaurantDoc = {
   city: string;
   serviceModes: ServiceMode[];
   isActive: boolean;
+  // missing on older records, which count as approved
+  approval?: "pending" | "approved" | "rejected";
   isVerified: boolean;
   avgRating?: number;
   reviewCount?: number;
