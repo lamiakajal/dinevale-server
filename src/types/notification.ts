@@ -1,6 +1,6 @@
 import type { ObjectId } from "mongodb";
 
-export type NotificationType = "order" | "reservation" | "menu" | "review";
+export type NotificationType = "order" | "reservation" | "menu" | "review" | "system";
 
 export type NotificationDoc = {
   userId: ObjectId;
