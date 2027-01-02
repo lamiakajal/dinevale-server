@@ -13,7 +13,9 @@ import { assertOwner, toObjectId } from "../utils/ownership";
 import type { AuthUser } from "../utils/requestUser";
 import type { CreateOrderInput, OrderListQuery } from "../validators/order";
 import { notify } from "./notificationService";
-import { priceOrder } from "./orderPricing";
+import { POINTS_PER_REWARD, REWARD_VALUE } from "./loyaltyRules";
+import { refundPoints, spendReward } from "./loyaltyService";
+import { priceOrder, roundMoney } from "./orderPricing";
 
 async function getOrders(): Promise<Collection<OrderDoc>> {
   const db = await getDb();
@@ -85,6 +87,9 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
     throw new HttpError(409, "You already have an active order from this restaurant around that time");
   }
 
+  if (input.useReward) await spendReward(user.id);
+  const discount = input.useReward ? Math.min(REWARD_VALUE, priced.subtotal) : 0;
+
   const createdAt = new Date();
   const doc: OrderDoc = {
     customerId,
@@ -94,8 +99,9 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
     mode: input.mode,
     subtotal: priced.subtotal,
     deliveryFee: priced.deliveryFee,
-    discount: 0,
-    total: priced.total,
+    discount,
+    total: roundMoney(priced.total - discount),
+    pointsUsed: input.useReward ? POINTS_PER_REWARD : 0,
     scheduledFor: scheduled,
     deliveryAddress: input.mode === "delivery" ? (input.address ?? null) : null,
     phone: input.phone,
@@ -107,7 +113,10 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
     updatedAt: createdAt,
   };
 
-  const result = await orders.insertOne(doc);
+  const result = await orders.insertOne(doc).catch(async (error) => {
+    if (doc.pointsUsed) await refundPoints(user.id, doc.pointsUsed);
+    throw error;
+  });
   const order = toOrderDto({ ...doc, _id: result.insertedId });
 
   await notify(doc.vendorId, {
@@ -174,6 +183,7 @@ export async function cancelMyOrder(user: AuthUser, id: string) {
   );
 
   if (!updated) throw new HttpError(409, "Only pending orders can be cancelled");
+  if (updated.pointsUsed) await refundPoints(user.id, updated.pointsUsed);
 
   await notify(updated.vendorId, {
     type: "order",
