@@ -15,3 +15,10 @@ export const pageQuerySchema = z.object({
 });
 
 export const blockUserSchema = z.object({ blocked: z.boolean() }).strict();
+
+export const adminRestaurantsQuerySchema = z.object({
+  approval: z.enum(["pending", "approved", "rejected"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+});
+
+export const restaurantActionSchema = z.object({ action: z.enum(["approve", "reject", "verify", "unverify"]) }).strict();
