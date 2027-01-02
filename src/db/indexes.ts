@@ -11,6 +11,7 @@ export async function ensureCatalogIndexes() {
 
 export async function ensureMarketplaceIndexes() {
   const db = await getDb();
+  await db.collection("groupCarts").createIndex({ code: 1 }, { unique: true });
 
   const restaurants = db.collection("restaurants");
   await restaurants.createIndex({ ownerId: 1 }, { unique: true });
