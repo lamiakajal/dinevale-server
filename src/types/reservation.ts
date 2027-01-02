@@ -1,8 +1,11 @@
+import type { OrderLine } from "./order";
 import type { ObjectId } from "mongodb";
 import type { ReservationStatus } from "../constants/statuses";
 import type { TableArea } from "./booking";
 
 export type ReservationDoc = {
+  preorder?: OrderLine[];
+  preorderTotal?: number;
   restaurantId: ObjectId;
   vendorId: ObjectId;
   customerId: ObjectId;

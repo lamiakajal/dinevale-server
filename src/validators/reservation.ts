@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lineSchema } from "./order";
 import { RESERVATION_STATUSES } from "../constants/statuses";
 import { objectIdSchema } from "./common";
 
@@ -23,6 +24,8 @@ export const createReservationSchema = z
     notes: z.string().trim().max(300).optional(),
     // set when the guest picks a table on the floor plan
     tableId: objectIdSchema.optional(),
+    // food to have ready, paid for at the restaurant
+    preorder: z.array(lineSchema).max(15).optional(),
   })
   .strict();
 
