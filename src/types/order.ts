@@ -35,6 +35,9 @@ export type OrderDoc = {
   phone: string;
   tableName?: string | null;
   pointsUsed?: number;
+  paymentMethod?: "cash" | "card";
+  paymentStatus?: "unpaid" | "paid" | "refunded" | "refund_due";
+  paymentIntentId?: string;
   note: string;
   status: OrderStatus;
   statusHistory: StatusEntry[];
