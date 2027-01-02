@@ -1,6 +1,8 @@
 import { MongoClient, type Db, type ObjectId } from "mongodb";
 import { demoItems } from "./demo/items";
 import { demoRestaurants } from "./demo/restaurants";
+import { worldItems } from "./demo/world-items";
+import { worldRestaurants } from "./demo/world-restaurants";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) throw new Error("Set MONGODB_URI first");
@@ -29,7 +31,10 @@ async function main() {
 
   const restaurants = new Map<string, { id: ObjectId; ownerId: ObjectId; area: string; city: string }>();
 
-  for (const demo of demoRestaurants) {
+  const allRestaurants = [...demoRestaurants, ...worldRestaurants];
+  const allItems = [...demoItems, ...worldItems];
+
+  for (const demo of allRestaurants) {
     // owners are demo accounts without a password, nobody can sign in as them
     const owner = await db.collection("user").findOneAndUpdate(
       { email: demo.ownerEmail },
@@ -64,6 +69,7 @@ async function main() {
           city: demo.city,
           serviceModes: demo.serviceModes,
           isActive: true,
+          approval: "approved",
           isVerified: demo.verified,
           premiumUntil: demo.premium ? nextYear : null,
           isDemo: true,
@@ -78,7 +84,7 @@ async function main() {
     restaurants.set(demo.slug, { id: restaurant._id, ownerId: owner._id, area: demo.area, city: demo.city });
   }
 
-  for (const item of demoItems) {
+  for (const item of allItems) {
     const restaurant = restaurants.get(item.restaurant);
     if (!restaurant) throw new Error(`Unknown restaurant "${item.restaurant}"`);
 
@@ -111,7 +117,7 @@ async function main() {
     );
   }
 
-  console.log(`Seeded ${demoRestaurants.length} restaurants and ${demoItems.length} menu items`);
+  console.log(`Seeded ${allRestaurants.length} restaurants and ${allItems.length} menu items`);
 }
 
 main()
