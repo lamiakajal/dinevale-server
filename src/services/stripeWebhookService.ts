@@ -2,6 +2,7 @@ import type Stripe from "stripe";
 import { getDb } from "../db/client";
 import type { TransactionDoc } from "../types/payment";
 import { toObjectId } from "../utils/ownership";
+import { markOrderPaid } from "./orderPaymentService";
 import { getStripe } from "./stripe";
 import { activatePremium, downgradeVendor } from "./subscriptionService";
 
@@ -72,6 +73,7 @@ async function dispatch(event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object;
+      if (session.mode === "payment") await markOrderPaid(session);
       if (session.mode === "subscription" && typeof session.subscription === "string") {
         await syncSubscription(session.subscription, typeof session.customer === "string" ? session.customer : undefined);
       }
