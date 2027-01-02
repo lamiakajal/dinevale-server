@@ -34,6 +34,7 @@ export type OrderDoc = {
   deliveryAddress: string | null;
   phone: string;
   tableName?: string | null;
+  pointsUsed?: number;
   note: string;
   status: OrderStatus;
   statusHistory: StatusEntry[];
