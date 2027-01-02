@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import { createCatalogRouter } from "./catalog";
 import { favoritesRouter } from "./favorites";
+import { groupRouter } from "./group";
 import { healthRouter } from "./health";
 import { meRouter } from "./me";
 import { adminRouter } from "./admin";
@@ -22,6 +23,7 @@ apiRouter.use("/me", meRouter);
 apiRouter.use("/categories", createCatalogRouter("categories"));
 apiRouter.use("/cuisines", createCatalogRouter("cuisines"));
 apiRouter.use("/favorites", favoritesRouter);
+apiRouter.use("/group", groupRouter);
 apiRouter.use("/menu", menuRouter);
 apiRouter.use("/notifications", notificationsRouter);
 apiRouter.use("/orders", ordersRouter);
