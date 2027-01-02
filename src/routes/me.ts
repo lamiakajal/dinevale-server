@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getDb } from "../db/client";
 import { authenticate } from "../middleware/authenticate";
 import { writeLimiter } from "../middleware/rateLimit";
+import { getLoyalty } from "../services/loyaltyService";
 import { HttpError } from "../utils/httpError";
 import { toObjectId } from "../utils/ownership";
 import { getRequestUser } from "../utils/requestUser";
@@ -29,6 +30,10 @@ async function readProfile(userId: string) {
     createdAt: user.createdAt as Date,
   };
 }
+
+meRouter.get("/loyalty", async (req, res) => {
+  res.json(await getLoyalty(getRequestUser(req).id));
+});
 
 meRouter.get("/", async (req, res) => {
   res.json({ user: await readProfile(getRequestUser(req).id) });
