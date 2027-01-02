@@ -10,10 +10,14 @@ const responseSchema = {
     dishIds: { type: "ARRAY", items: { type: "STRING" } },
     restaurantSlugs: { type: "ARRAY", items: { type: "STRING" } },
     suggestions: { type: "ARRAY", items: { type: "STRING" } },
+    cart: {
+      type: "ARRAY",
+      items: { type: "OBJECT", properties: { dishId: { type: "STRING" }, quantity: { type: "INTEGER" } }, required: ["dishId", "quantity"] },
+    },
     availability: {
       type: "OBJECT",
       nullable: true,
-      properties: { restaurantSlug: { type: "STRING" }, date: { type: "STRING" }, partySize: { type: "INTEGER" } },
+      properties: { restaurantSlug: { type: "STRING" }, date: { type: "STRING" }, partySize: { type: "INTEGER" }, time: { type: "STRING", nullable: true } },
       required: ["restaurantSlug", "date", "partySize"],
     },
   },
