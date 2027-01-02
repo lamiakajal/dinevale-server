@@ -1,4 +1,5 @@
 import type { Filter } from "mongodb";
+import { refundOrder } from "./orderPaymentService";
 import { refundPoints } from "./loyaltyService";
 import { allowedNextStatuses } from "../constants/orders";
 import type { OrderStatus } from "../constants/statuses";
@@ -70,6 +71,10 @@ export async function updateOrderStatus(user: AuthUser, id: string, next: OrderS
     throw new HttpError(409, `An order that is ${order.status.replace(/_/g, " ")} cannot move to ${next.replace(/_/g, " ")}`);
   }
 
+  if (order.paymentMethod === "card" && order.paymentStatus !== "paid" && next !== "rejected") {
+    throw new HttpError(409, "Wait for the card payment before you accept this order");
+  }
+
   const orders = await getOrders();
   const now = new Date();
 
@@ -82,6 +87,7 @@ export async function updateOrderStatus(user: AuthUser, id: string, next: OrderS
 
   if (!updated) throw new HttpError(409, "This order was just updated, refresh and try again");
   if (next === "rejected" && updated.pointsUsed) await refundPoints(updated.customerId.toString(), updated.pointsUsed);
+  if (next === "rejected") await refundOrder(updated);
 
   const messages: Partial<Record<OrderStatus, string>> = {
     accepted: "The restaurant accepted your order.",

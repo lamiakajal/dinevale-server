@@ -23,6 +23,7 @@ export const createOrderSchema = z
     phone: z.string().trim().regex(/^[+\d][\d\s-]{6,19}$/, "Enter a valid phone number"),
     note: z.string().trim().max(300).optional(),
     useReward: z.boolean().optional(),
+    paymentMethod: z.enum(["cash", "card"]).default("cash"),
   })
   .strict()
   .refine((values) => values.mode !== "delivery" || Boolean(values.address), {

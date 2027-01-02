@@ -15,6 +15,7 @@ import type { CreateOrderInput, OrderListQuery } from "../validators/order";
 import { notify } from "./notificationService";
 import { POINTS_PER_REWARD, REWARD_VALUE } from "./loyaltyRules";
 import { refundPoints, spendReward } from "./loyaltyService";
+import { cardPaymentsReady, refundOrder } from "./orderPaymentService";
 import { priceOrder, roundMoney } from "./orderPricing";
 
 async function getOrders(): Promise<Collection<OrderDoc>> {
@@ -35,6 +36,8 @@ export function toOrderDto(order: WithId<OrderDoc>) {
     scheduledFor: order.scheduledFor,
     deliveryAddress: order.deliveryAddress,
     phone: order.phone,
+    paymentMethod: order.paymentMethod ?? "cash",
+    paymentStatus: order.paymentStatus ?? "unpaid",
     tableName: order.tableName ?? null,
     note: order.note,
     status: order.status,
@@ -65,6 +68,10 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
   }
   if (scheduled.getTime() > now + MAX_DAYS_AHEAD * 24 * 60 * 60_000) {
     throw new HttpError(400, `Orders can be placed up to ${MAX_DAYS_AHEAD} days ahead`);
+  }
+
+  if (input.paymentMethod === "card" && !cardPaymentsReady()) {
+    throw new HttpError(503, "Card payment is not set up yet");
   }
 
   const priced = await priceOrder(input);
@@ -99,6 +106,8 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
     mode: input.mode,
     subtotal: priced.subtotal,
     deliveryFee: priced.deliveryFee,
+    paymentMethod: input.paymentMethod,
+    paymentStatus: "unpaid",
     discount,
     total: roundMoney(priced.total - discount),
     pointsUsed: input.useReward ? POINTS_PER_REWARD : 0,
@@ -184,6 +193,7 @@ export async function cancelMyOrder(user: AuthUser, id: string) {
 
   if (!updated) throw new HttpError(409, "Only pending orders can be cancelled");
   if (updated.pointsUsed) await refundPoints(user.id, updated.pointsUsed);
+  await refundOrder(updated);
 
   await notify(updated.vendorId, {
     type: "order",
