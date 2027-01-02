@@ -33,6 +33,7 @@ export function toOrderDto(order: WithId<OrderDoc>) {
     scheduledFor: order.scheduledFor,
     deliveryAddress: order.deliveryAddress,
     phone: order.phone,
+    tableName: order.tableName ?? null,
     note: order.note,
     status: order.status,
     statusHistory: order.statusHistory,
@@ -52,10 +53,12 @@ export async function restaurantSummaries(ids: OrderDoc["restaurantId"][]) {
 }
 
 export async function createOrder(user: AuthUser, input: CreateOrderInput) {
-  const scheduled = new Date(input.scheduledFor);
   const now = Date.now();
+  // someone sitting at a table wants it now
+  const atTable = input.mode === "dine-in";
+  const scheduled = atTable ? new Date(now) : new Date(input.scheduledFor);
 
-  if (scheduled.getTime() < now + MIN_LEAD_MINUTES * 60_000) {
+  if (!atTable && scheduled.getTime() < now + MIN_LEAD_MINUTES * 60_000) {
     throw new HttpError(400, `Choose a time at least ${MIN_LEAD_MINUTES} minutes from now`);
   }
   if (scheduled.getTime() > now + MAX_DAYS_AHEAD * 24 * 60 * 60_000) {
@@ -74,7 +77,8 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
   const duplicate = await orders.findOne({
     customerId,
     restaurantId: priced.restaurant._id,
-    status: { $in: ACTIVE_ORDER_STATUSES },
+    // a second round is fine once the kitchen has taken the first
+    status: atTable ? "pending" : { $in: ACTIVE_ORDER_STATUSES },
     scheduledFor: { $gte: new Date(scheduled.getTime() - windowMs), $lte: new Date(scheduled.getTime() + windowMs) },
   });
   if (duplicate) {
@@ -95,6 +99,7 @@ export async function createOrder(user: AuthUser, input: CreateOrderInput) {
     scheduledFor: scheduled,
     deliveryAddress: input.mode === "delivery" ? (input.address ?? null) : null,
     phone: input.phone,
+    tableName: atTable ? (input.tableName ?? null) : null,
     note: input.note ?? "",
     status: "pending",
     statusHistory: [{ status: "pending", at: createdAt, by: "customer" }],
