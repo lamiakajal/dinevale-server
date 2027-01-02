@@ -3,7 +3,8 @@ import { publicLimiter } from "../middleware/rateLimit";
 import { getRestaurantBySlug, listRestaurants } from "../services/publicRestaurantService";
 import { restaurantSearchSchema } from "../validators/publicRestaurant";
 import { getRestaurantAvailability } from "../services/reservationService";
-import { availabilityQuerySchema } from "../validators/reservation";
+import { getFloorPlan } from "../services/floorPlanService";
+import { availabilityQuerySchema, floorQuerySchema } from "../validators/reservation";
 import { listRestaurantReviews } from "../services/reviewService";
 import { reviewListQuerySchema } from "../validators/review";
 
@@ -24,6 +25,10 @@ restaurantsRouter.get("/:slug", async (req, res) => {
 restaurantsRouter.get("/:slug/availability", async (req, res) => {
   const query = availabilityQuerySchema.parse(req.query);
   res.json(await getRestaurantAvailability(req.params.slug, query));
+});
+
+restaurantsRouter.get("/:slug/floor", async (req, res) => {
+  res.json(await getFloorPlan(req.params.slug, floorQuerySchema.parse(req.query)));
 });
 
 restaurantsRouter.get("/:slug/reviews", async (req, res) => {
