@@ -1,4 +1,4 @@
-import type { WithId } from "mongodb";
+import type { ObjectId, WithId } from "mongodb";
 import { DELIVERY_FEE } from "../constants/orders";
 import { getDb } from "../db/client";
 import type { MenuItemDoc } from "../types/menu";
@@ -53,6 +53,23 @@ export function orderTotals(lines: OrderLine[], mode: OrderMode) {
   return { subtotal, deliveryFee, total: roundMoney(subtotal + deliveryFee) };
 }
 
+// only approved, available dishes of this restaurant can be priced
+export async function priceDishes(restaurantId: ObjectId, wanted: LineInput[]) {
+  const db = await getDb();
+  const itemIds = [...new Set(wanted.map((line) => line.itemId))].map((id) => toObjectId(id));
+  const items = await db
+    .collection<MenuItemDoc>("menuItems")
+    .find({ _id: { $in: itemIds }, restaurantId, status: "approved", isAvailable: true })
+    .toArray();
+  const byId = new Map(items.map((item) => [item._id.toString(), item]));
+
+  return wanted.map((line) => {
+    const item = byId.get(line.itemId);
+    if (!item) throw new HttpError(400, "One of the dishes is no longer available");
+    return priceLine(item, line);
+  });
+}
+
 // prices always come from the database, whatever the client sends is only a choice of options
 export async function priceOrder(input: CreateOrderInput) {
   const db = await getDb();
@@ -65,18 +82,7 @@ export async function priceOrder(input: CreateOrderInput) {
     throw new HttpError(400, `This restaurant does not offer ${input.mode}`);
   }
 
-  const itemIds = [...new Set(input.items.map((line) => line.itemId))].map((id) => toObjectId(id));
-  const items = await db
-    .collection<MenuItemDoc>("menuItems")
-    .find({ _id: { $in: itemIds }, restaurantId: restaurant._id, status: "approved", isAvailable: true })
-    .toArray();
-  const byId = new Map(items.map((item) => [item._id.toString(), item]));
-
-  const lines = input.items.map((line) => {
-    const item = byId.get(line.itemId);
-    if (!item) throw new HttpError(400, "One of the dishes is no longer available");
-    return priceLine(item, line);
-  });
+  const lines = await priceDishes(restaurant._id, input.items);
 
   return { restaurant, lines, ...orderTotals(lines, input.mode) };
 }
